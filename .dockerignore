@@ -1,13 +1,12 @@
 .git
 .github
 **/__pycache__
-**/*.pyc
-**/.pytest_cache
-**/.env
-node_modules
+**/.venv
+**/.env*
+**/logs
 alert_engine/alert data
 alert_engine/data/*.xlsx
-*.md
-docs
-nodejs
-tests
+node_modules
+web/api
+web/*.zip
+web/config.local.js

@@ -289,6 +289,7 @@ def scan_airport_once(
     config: EngineConfig = DEFAULT_CONFIG,
     livery_db: Optional[dict] = None,
     fetch_details: Optional[bool] = None,
+    fetch_photos: bool = True,
 ) -> dict[str, Any]:
     code = normalize_airport_code(airport)
     api = fr_api or FlightRadar24API()
@@ -313,11 +314,13 @@ def scan_airport_once(
 
     qualifying.sort(key=_sort_key)
     _share_images_by_registration(qualifying)
-    _fill_missing_photos(qualifying)
-    _share_images_by_registration(qualifying)
+    if fetch_photos:
+        _fill_missing_photos(qualifying)
+        _share_images_by_registration(qualifying)
     return {
         "airport": code,
         "queried_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "scanned": len(flights),
         "count": len(qualifying),
         "cached": False,
         "cache_age_seconds": None,

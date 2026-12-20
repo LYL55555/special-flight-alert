@@ -6,7 +6,6 @@
     <title>Special Flight Watch</title>
     <link rel="stylesheet" href="./styles.css" />
     <script src="./config.js"></script>
-    <script src="./config.local.js" onerror="void 0"></script>
   </head>
   <body>
     <main class="shell">
@@ -73,6 +72,21 @@
         </div>
       </section>
 
+      <aside id="onlinePanel" hidden>
+        <div class="online-bar">
+          <span id="feedInfo" role="status"></span>
+          <a href="https://github.com/LYL55555/special-flight-alert" rel="noreferrer" target="_blank">GitHub</a>
+          <a id="downloadLocal" href="https://github.com/LYL55555/special-flight-alert/archive/refs/heads/main.zip" download data-i18n="localDownload">Local app</a>
+        </div>
+        <details>
+          <summary data-i18n="importTitle">Import a schedule</summary>
+          <p data-i18n="importHelp"></p>
+          <a id="rawBoard" target="_blank" rel="noreferrer" data-i18n="openBoard"></a>
+          <input id="importFiles" type="file" accept="application/json,.json,.txt" multiple />
+          <span id="importMessage" role="status"></span>
+        </details>
+        <small><a href="https://www.adsb.lol/" rel="noreferrer" target="_blank">adsb.lol</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">ODbL 1.0</a></small>
+      </aside>
       <section class="results-band" aria-label="Scan results">
         <div class="results-header">
           <div>
@@ -206,6 +220,7 @@
       </article>
     </template>
 
+    <script src="./online.js"></script>
     <script src="./app.js"></script>
   </body>
 </html>

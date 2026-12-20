@@ -94,10 +94,33 @@ const COPY = {
     scanHint: "Search by city, airport name, or 3-letter airport code.",
     statusLabel: "Status",
     statusReady: "Ready",
+    localDownload: "Download local app",
+    onlineInfo: "Search the next 24 hours via FR24. If the browser cannot read the board, we check live positions within 25 NM.",
+    nearbyInfo: "Nearby now · 25 NM. Schedule unavailable. Positions include overflights and do not confirm arrivals or departures.",
+    nearby: "Nearby", seenAt: "Last seen", liveEmpty: "No tracked aircraft matched the watch list within 25 NM.",
+    noCoverage: "No position reports in this area. Coverage may be limited.",
+    no_feed: "No readable live data. Import a schedule below the search box or use the local app.",
+    importTitle: "Import an FR24 schedule",
+    importHelp: "Open the airport data, save the JSON and choose it here. You can select several pages for the same airport. Files stay on this device.",
+    openBoard: "Open first page", fileLabel: "Imported", partial: "Pages {n}",
+    importFailed: "Check that the file is a valid FR24 schedule for this airport.",
+    importInfo: "Imported schedule · showing flights in the next 24 hours from the selected files only.",
+    scheduleInfo: "FR24 schedule · next 24 hours. Times are local to each airport.",
     statusSearching: "Searching",
     statusComplete: "Complete",
     statusCached: "Cached",
     statusError: "Error",
+    scanned: "{n} flights scanned",
+    dns: "Cannot resolve the FR24 host. Check your DNS and internet connection.",
+    network: "Could not connect to FR24. Check your network.",
+    timeout: "FR24 took too long to respond. Try again later.",
+    denied: "FR24 refused the request (403). Check whether you can open FR24 on this network.",
+    upstream_limit: "FR24 has rate limited requests. Wait before retrying.",
+    local_limit: "Local scan limit reached. Please wait one minute.",
+    offline: "Cannot reach the local service. Run python run.py and open the address it prints.",
+    invalid_schedule: "FR24 returned an unreadable schedule. Try again later.",
+    airport: "Unknown airport. Check the IATA or ICAO code.",
+    invalid_response: "Unexpected response. Open the address printed by python run.py.",
     statusInvalid: "Invalid",
     matchesLabel: "Matches",
     sourceLabel: "Data",
@@ -161,10 +184,33 @@ const COPY = {
     scanHint: "可以输入城市、机场名，或三字机场码。",
     statusLabel: "状态",
     statusReady: "待搜索",
+    localDownload: "下载本地版",
+    onlineInfo: "优先查询 FR24 未来 24 小时时刻表。若浏览器无法读取，则查询机场周边 25 海里的实时飞机。",
+    nearbyInfo: "当前仅显示机场周边 25 海里的实时飞机，包含飞越航班。未获取到时刻表，无法确认这些飞机是否在本场起降。",
+    nearby: "附近", seenAt: "最后接收", liveEmpty: "25 海里内已接收到的飞机暂时没有命中观察名单。",
+    noCoverage: "该区域未收到位置报告，可能存在覆盖盲区。",
+    no_feed: "无法读取实时数据。可在搜索框下方导入时刻表，或下载本地版。",
+    importTitle: "导入 FR24 时刻表",
+    importHelp: "打开所选机场的数据，另存为 JSON 后在这里选择文件。可同时选择同一机场的多页数据，文件仅在本机解析。",
+    openBoard: "打开第一页数据", fileLabel: "已导入", partial: "已读取 {n} 页",
+    importFailed: "请检查文件是否为当前机场的 FR24 时刻表 JSON。",
+    importInfo: "已导入时刻表，仅显示所选文件中未来 24 小时内的航班。",
+    scheduleInfo: "FR24 未来 24 小时时刻表，时间为各机场当地时间。",
     statusSearching: "搜索中",
     statusComplete: "完成",
     statusCached: "缓存",
     statusError: "错误",
+    scanned: "已扫描 {n} 个航班",
+    dns: "无法解析 FR24 域名，请检查网络和 DNS 设置。",
+    network: "本机无法连接 FR24，请检查网络。",
+    timeout: "FR24 响应超时，请稍后重试。",
+    denied: "FR24 拒绝了本次请求（403）。请确认当前网络能否打开 FR24。",
+    upstream_limit: "FR24 已限制请求频率，请稍后再试。",
+    local_limit: "已达到本机扫描频率上限，请等一分钟再查。",
+    offline: "连接不到本机服务，请运行 python run.py，打开终端显示的网址。",
+    invalid_schedule: "FR24 返回的时刻表格式异常，请稍后再试。",
+    airport: "未找到机场，请检查三字码或四字码。",
+    invalid_response: "服务响应格式不正确，请打开运行 python run.py 后显示的网址。",
     statusInvalid: "无效",
     matchesLabel: "结果",
     sourceLabel: "数据",
@@ -222,6 +268,9 @@ const COPY = {
   },
 };
 
+const hosted = APP_CONFIG.hosted || location.protocol === "https:" && !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+const panel = document.querySelector("#onlinePanel");
+panel.hidden = !hosted;
 const form = document.querySelector("#scanForm");
 const input = document.querySelector("#airportInput");
 const button = document.querySelector("#scanButton");
@@ -306,10 +355,27 @@ function applyLanguage() {
   } else {
     renderFlights(currentPayload, { preserveFilters: true });
   }
-  renderSuggestions();
+  if (hosted && !currentPayload) showSource({});
+  if (hosted && (currentPayload || document.activeElement !== input)) suggestions.hidden = true;
+  else renderSuggestions();
+}
+
+function showSource(payload) {
+  if (!hosted) return;
+  const note = payload.nearby ? "nearbyInfo" : payload.imported ? "importInfo" :
+    payload.queried_at ? "scheduleInfo" : "onlineInfo";
+  document.querySelector("#feedInfo").textContent = t(note) + (payload.partial ? " · "+t("partial",{n:payload.partial}) : "");
+  const link = document.querySelector("#rawBoard");
+  const code = resolveAirportCode(input.value);
+  link.hidden = !code;
+  if (code) link.href = window.FlightWatch.boardURL(code);
+  movementFilter.disabled = Boolean(payload.nearby);
+  if (payload.nearby) movementFilter.value = "all";
 }
 
 function setBusy(isBusy) {
+  document.querySelector("#importFiles").disabled = isBusy;
+  languageToggle.disabled = isBusy;
   button.disabled = isBusy;
   input.disabled = isBusy;
   document.body.classList.toggle("is-scanning", isBusy);
@@ -394,6 +460,7 @@ function renderSuggestions() {
     `;
     buttonEl.addEventListener("click", () => {
       input.value = airport.code;
+      if (hosted) showSource(currentPayload || {});
       scopeAirport.textContent = airport.code;
       suggestions.hidden = true;
       input.focus();
@@ -566,7 +633,8 @@ function decorateMedia(card, flight) {
   const media = card.querySelector(".aircraft-media");
   const credit = card.querySelector(".photo-credit");
   const fallback = card.querySelector(".aircraft-fallback");
-  const imageUrl = flight.image_url || flight.photo_url || flight.links?.image;
+  const imageUrl = flight.image_url || flight.photo_url || flight.links?.image ||
+    (!hosted && flight.registration ? `/api/photo?reg=${encodeURIComponent(flight.registration)}` : null);
 
   const photoTarget = flight.links?.jetphotos || flight.jetphotos_url || flight.photo_page_url || flight.links?.planespotters;
   if (photoTarget) {
@@ -694,31 +762,37 @@ function filteredAndSortedFlights(payload) {
 
 function renderFlights(payload, options = {}) {
   currentPayload = payload;
+  showSource(payload);
   updateAirlineFilter(payload);
   resultsList.innerHTML = "";
 
   if (payload.status === "degraded") {
-    countText.textContent = "0";
+    setStatus(t("statusDegraded"), "bad");
+    countText.textContent = "--";
     sourceText.textContent = payload.source === "fallback" ? t("statusDegraded") : t("statusError");
     resultTitle.textContent = t("unavailableTitle", { airport: payload.airport });
     queryTime.textContent = "";
     emptyState.hidden = false;
-    emptyState.querySelector("p").textContent = payload.message || t("degradedBody");
+    emptyState.querySelector("p").textContent = COPY[currentLanguage][payload.error_code] || t("degradedBody");
     return;
   }
 
+  setStatus(payload.cached ? t("statusCached") : t("statusComplete"), payload.cached ? "cached" : "good");
   const flights = filteredAndSortedFlights(payload);
 
   countText.textContent = String(flights.length);
-  sourceText.textContent = payload.cached ? `${t("statusCached")} ${payload.cache_age_seconds}s` : "FR24";
+  sourceText.textContent = payload.nearby ? "ADS-B" : payload.imported ? t("fileLabel") : payload.cached ? `${t("statusCached")} ${payload.cache_age_seconds}s` : "FR24";
   resultTitle.textContent = currentLanguage === "zh"
     ? `${payload.airport} 特殊航班`
     : `${payload.airport} watch list`;
-  queryTime.textContent = formatQueryTime(payload);
+  if (payload.nearby) resultTitle.textContent = payload.airport + " · " + t("nearby") + " 25 NM";
+  queryTime.textContent = [formatQueryTime(payload),
+    Number.isInteger(payload.scanned) ? t("scanned", { n: payload.scanned }) : ""
+  ].filter(Boolean).join(" · ");
   emptyState.hidden = flights.length > 0;
 
   if (flights.length === 0) {
-    emptyState.querySelector("p").textContent = t("noMatches");
+    emptyState.querySelector("p").textContent = t(payload.nearby ? (payload.scanned ? "liveEmpty" : "noCoverage") : "noMatches");
     return;
   }
 
@@ -745,6 +819,12 @@ function renderFlights(payload, options = {}) {
     ) || t("fallbackUnknown");
     card.querySelector(".movement").textContent = flight.movement === "arrival" ? t("arrivals") : flight.movement === "departure" ? t("departures") : clean(flight.movement, t("fallbackUnknown"));
 
+    if (payload.nearby) {
+      card.classList.add("live-card");
+      card.querySelector(".time-label").textContent = t("seenAt");
+      card.querySelector(".movement").textContent = t("nearby");
+      card.querySelector(".origin").textContent = payload.airport+" · 25 NM";
+    }
     card.querySelector(".livery-chip").textContent = matchTitle(flight);
     const description = matchDescription(flight);
     card.querySelector(".livery-description").textContent = description;
@@ -774,43 +854,43 @@ function renderFlights(payload, options = {}) {
   });
 }
 
-function apiSourceLabel(payload) {
-  if (payload.upstreamBase === "tunnel") return "Tunnel";
-  if (payload.upstreamBase === "render") return payload.cached ? `${t("statusCached")} ${payload.cache_age_seconds}s` : "Render";
-  if (payload.proxiedBy === "vercel") return "Live";
-  return payload.cached ? `${t("statusCached")} ${payload.cache_age_seconds}s` : "FR24";
+function failedScan(airport, error_code) {
+  return { airport, status: "degraded", error_code, flights: [] };
 }
 
 async function fetchScan(airport) {
-  const url = scanRequestUrl(airport);
+  if (typeof hosted !== "undefined" && hosted) {
+    try { return await window.FlightWatch.scan(airport); }
+    catch { return failedScan(airport, "no_feed"); }
+  }
+  if (location.protocol === "file:") return failedScan(airport, "offline");
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 25000);
-
+  const timeout = setTimeout(() => controller.abort(), 100000);
   try {
-    const res = await fetch(url, { signal: controller.signal });
-    clearTimeout(timeout);
-
-    let data = null;
-    try {
-      data = await res.json();
-    } catch (e) {
-      throw new Error("Invalid JSON from API");
+    const res = await fetch(scanRequestUrl(airport), { signal: controller.signal });
+    if (res.status === 429) return failedScan(airport, "local_limit");
+    if (res.status === 400) return failedScan(airport, "airport");
+    if (!res.ok) return failedScan(airport, "invalid_response");
+    const data = await res.json();
+    if (!Array.isArray(data?.flights) || data.airport !== airport) {
+      return failedScan(airport, "invalid_response");
     }
-
-    if (!res.ok && res.status !== 503) {
-      throw new Error(data?.detail || data?.message || `HTTP ${res.status}`);
-    }
-
     return data;
-  } catch (e) {
+  } catch (error) {
+    if (controller.signal.aborted) return failedScan(airport, "timeout");
+    return failedScan(airport, error instanceof SyntaxError ? "invalid_response" : "offline");
+  } finally {
     clearTimeout(timeout);
-    throw e;
   }
 }
 
 async function scanAirport(airport) {
   setBusy(true);
   currentPayload = null;
+  if (hosted) {
+    showSource({});
+    document.querySelector("#importMessage").textContent = "";
+  }
   resultsList.innerHTML = "";
   setStatus(t("statusSearching"), "working");
   countText.textContent = "--";
@@ -821,25 +901,11 @@ async function scanAirport(airport) {
   emptyState.querySelector("p").textContent = t("searchingBody");
 
   try {
-    const payload = await fetchScan(airport);
-    sourceText.textContent = apiSourceLabel(payload);
-
-    renderFlights(payload);
-    if (payload.status === "degraded") {
-      setStatus(t("statusDegraded"), "bad");
-    } else {
-      setStatus(payload.cached ? t("statusCached") : t("statusComplete"), payload.cached ? "cached" : "good");
-    }
+    airlineFilter.value = "all";
+    renderFlights(await fetchScan(airport));
   } catch (error) {
-    currentPayload = null;
-    resultsList.innerHTML = "";
-    countText.textContent = "--";
-    sourceText.textContent = t("statusError");
-    resultTitle.textContent = t("unavailableTitle", { airport });
-    queryTime.textContent = "";
-    emptyState.hidden = false;
-    emptyState.querySelector("p").textContent = t("degradedBody");
-    setStatus(t("statusDegraded"), "bad");
+    console.error("Could not render scan", error);
+    renderFlights(failedScan(airport, "invalid_response"));
   } finally {
     setBusy(false);
   }
@@ -868,6 +934,7 @@ form.addEventListener("submit", (event) => {
 
 input.addEventListener("input", () => {
   const airport = resolveAirportCode(input.value);
+  if (hosted) showSource(currentPayload || {});
   scopeAirport.textContent = airport || input.value.trim().slice(0, 4).toUpperCase() || "---";
   renderSuggestions();
 });
@@ -889,4 +956,28 @@ languageToggle.addEventListener("click", () => {
   applyLanguage();
 });
 
+
+if (hosted) {
+  document.querySelector("#importFiles").addEventListener("change", async event => {
+    const files = [...event.target.files];
+    if (!files.length) return;
+    const message = document.querySelector("#importMessage");
+    const airport = resolveAirportCode(input.value);
+    setBusy(true);
+    try {
+      if (!airport || files.length > 12 || files.some(f => f.size > 10000000)) throw Error();
+      const packets = await Promise.all(files.map(async file => JSON.parse(await file.text())));
+      const result = window.FlightWatch.schedule(packets,airport);
+      airlineFilter.value = movementFilter.value = "all";
+      suggestions.hidden = true;
+      message.textContent = "";
+      renderFlights({...result,imported:true});
+    } catch {
+      message.textContent = t("importFailed");
+    } finally {
+      event.target.value = "";
+      setBusy(false);
+    }
+  });
+}
 applyLanguage();

@@ -12,6 +12,23 @@ from data_sources.movement import movement_passes_filter
 from models.flight import Flight
 
 
+class InvalidSchedule(ValueError):
+    """A missing board is not evidence that an airport has zero flights."""
+
+
+def _schedule(response):
+    try:
+        board = response["airport"]["pluginData"]["schedule"]
+    except (KeyError, TypeError) as exc:
+        raise InvalidSchedule("Missing airport schedule") from exc
+    if not isinstance(board, dict) or not any(
+        isinstance(board.get(side), dict) and isinstance(board[side].get("data"), list)
+        for side in ("arrivals", "departures")
+    ):
+        raise InvalidSchedule("Missing schedule rows")
+    return board
+
+
 def _utc(ts: Any) -> datetime | None:
     if not isinstance(ts, int) or ts < 1_000_000_000:
         return None
@@ -144,14 +161,14 @@ def _in_next_hours(
 ) -> bool:
     if flight.movement == "arrival":
         anchor = (
-            flight.scheduled_arrival
-            or flight.estimated_arrival
+            flight.estimated_arrival
+            or flight.scheduled_arrival
             or flight.scheduled_departure
         )
     else:
         anchor = (
-            flight.scheduled_departure
-            or flight.estimated_departure
+            flight.estimated_departure
+            or flight.scheduled_departure
             or flight.scheduled_arrival
         )
     if anchor is None:
@@ -172,14 +189,7 @@ def load_schedule_next_hours(
     code = airport_code.strip().upper()
 
     r1 = api.get_airport_details(code, flight_limit=100, page=1)
-    sched = (
-        r1.get("airport", {})
-        .get("pluginData", {})
-        .get("schedule", {})
-    )
-    if not isinstance(sched, dict):
-        return []
-
+    sched = _schedule(r1)
     arr_total = int((sched.get("arrivals") or {}).get("page", {}).get("total") or 1)
     dep_total = int((sched.get("departures") or {}).get("page", {}).get("total") or 1)
     max_pages = max(arr_total, dep_total, 1)
@@ -190,17 +200,11 @@ def load_schedule_next_hours(
     proc_dep = movement_passes_filter("departure", config.movement_filter)
 
     def consume_response(resp: Dict[str, Any], p: int) -> None:
-        s = (
-            resp.get("airport", {})
-            .get("pluginData", {})
-            .get("schedule", {})
-        )
-        if not isinstance(s, dict):
-            return
+        s = _schedule(resp)
         arr = s.get("arrivals") or {}
         dep = s.get("departures") or {}
 
-        if isinstance(arr, dict) and arr.get("page", {}).get("current") == p and proc_arr:
+        if isinstance(arr, dict) and str(arr.get("page", {}).get("current", 1)) == str(p) and proc_arr:
             for item in arr.get("data") or []:
                 if not isinstance(item, dict):
                     continue
@@ -212,7 +216,7 @@ def load_schedule_next_hours(
                 if _in_next_hours(fl, now, end):
                     out.append(fl)
 
-        if isinstance(dep, dict) and dep.get("page", {}).get("current") == p and proc_dep:
+        if isinstance(dep, dict) and str(dep.get("page", {}).get("current", 1)) == str(p) and proc_dep:
             for item in dep.get("data") or []:
                 if not isinstance(item, dict):
                     continue

@@ -10,6 +10,10 @@ This repo is designed as a **local-first** project: run the API and web UI on yo
 
 ---
 
+## Browser version
+
+The hosted web UI queries FR24 directly from the visitor's browser. If the schedule cannot be read, supported airports can show live positions within 25 NM from [adsb.lol](https://www.adsb.lol/) ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)). The live view includes overflights. It does not establish arrivals or departures. For schedule-only use, run the local app below. Imported JSON stays in the browser. Run `python scripts/web_rules.py` after editing the default type or livery lists.
+
 ## Features
 
 Everything runs on your machine (or via GitHub Actions for scheduled scans). Home broadband works best with Flightradar24.
@@ -39,20 +43,18 @@ Everything runs on your machine (or via GitHub Actions for scheduled scans). Hom
 
 ---
 
-## Install
+## Run locally
 
-**Requirements:** Python 3.10+
+Use Python 3.10 or later, preferably 3.12. Extract the archive or clone the repository. Double-click `Start.command` on macOS or `Start.cmd` on Windows. Alternatively, from the project root run one of these commands.
 
 ```bash
-git clone https://github.com/LYL55555/special-flight-alert.git
-cd special-flight-alert
-
-# From repo root — not alert_engine/
-pip install -r requirements.txt
-
-# Optional: Cursor MCP
-pip install -r mcp_server/requirements.txt
+# macOS / Linux
+./scripts/run_demo.sh
+# Windows
+py -3 run.py
 ```
+
+Missing dependencies are installed into a project-local `.venv` on the first run. Search PVD or BOS in the browser that opens. Keep the terminal open and press Ctrl+C to stop. Each person uses their own computer's network connection, including any active VPN or proxy. No public deployment, tunnel, Telegram account or shared machine is required.
 
 **Never commit real tokens.** Credentials go in `alert_engine/.env` (gitignored) or GitHub **Repository Secrets** for CI — not in source code.
 
@@ -166,50 +168,27 @@ You can also trigger a run manually from the **Actions** tab (`workflow_dispatch
 
 ---
 
-## Web UI
+## Web UI and live check
+
+The UI and API share a loopback address, starting at `http://127.0.0.1:8080/`. If that port is busy, use the next address printed in the terminal. Avoid opening the HTML file directly. Options include `--port 9000` and `--no-browser`.
 
 ```bash
-./scripts/run_demo.sh
+./scripts/run_demo.sh --check PVD BOS
+# Windows
+py -3 run.py --check PVD BOS
 ```
 
-Opens API on **:8000** and the web UI on **:8080**. Browse to **http://127.0.0.1:8080** and search **PVD**, **JFK**, or **LAX**. Press `Ctrl+C` to stop.
+The check fetches and scores FR24 schedules without starting a server or sending alerts. `FR24 OK` means a readable board was returned. `in window` counts eligible rows and `matches` counts special flights. Zero matches can be valid. Any failed airport produces exit code 1.
 
-### Port already in use?
+| Code | What to check |
+|---|---|
+| offline | Open the URL printed by the running local launcher |
+| dns / network | Check internet connectivity and name resolution |
+| denied / 403 | FR24 declined access. This can also occur on home networks |
+| local_limit / upstream_limit | Wait before retrying. Successful scans are cached for five minutes |
+| invalid_schedule | The schedule was missing or unreadable. Flight count is unknown |
 
-```bash
-./scripts/stop_demo.sh   # frees 8000 / 8080, stops Docker stack if any
-./scripts/run_demo.sh
-```
-
-### Web → API address
-
-Default is in `web/config.js`:
-
-```javascript
-window.APP_CONFIG = {
-  apiBaseUrl: "http://127.0.0.1:8000",
-};
-```
-
-If the API runs on another port:
-
-```bash
-cp web/config.local.js.example web/config.local.js
-# edit apiBaseUrl — config.local.js is gitignored
-```
-
-### API only (no web UI)
-
-```bash
-python3 -m uvicorn api.main:app --host 127.0.0.1 --port 8000
-```
-
-| URL | Purpose |
-|-----|---------|
-| http://127.0.0.1:8000/ | API info |
-| http://127.0.0.1:8000/health | Health check |
-| http://127.0.0.1:8000/docs | Swagger UI |
-| http://127.0.0.1:8000/api/scan?airport=PVD | Scan airport |
+`/health` only reports server availability. Use `/api/scan?airport=PVD` to check data. The UI uses times from the schedule board and loads photos separately. Night penalties use the flight's local time at the monitored airport. Aircraft swaps and older registration records may affect livery predictions.
 
 ---
 
@@ -261,7 +240,7 @@ special-flight-alert/
 ├── scripts/
 │   ├── install_deps.sh  # pip install helper
 │   ├── run_demo.sh      # local API + web UI
-│   └── stop_demo.sh     # free ports 8000/8080
+│   └── stop_demo.sh     # stop instructions
 ├── requirements.txt     # install from repo root
 └── tests/
 ```
@@ -272,7 +251,8 @@ special-flight-alert/
 
 ```bash
 pip install -r requirements.txt
-python3 -m pytest tests/test_api_routes.py -q
+python3 -m pip install pytest httpx
+python3 -m pytest tests -q
 ```
 
 ---

@@ -912,3 +912,16 @@ summary {
     grid-template-columns: 1fr;
   }
 }
+#onlinePanel {margin: 16px 0; padding: 16px 20px; background: var(--radar); color: var(--paper); border-radius: 8px; font: 1rem/1.45 system-ui, sans-serif;}
+#onlinePanel a {color:var(--signal);text-underline-offset:3px}
+.online-bar {display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap}
+#feedInfo {flex:1 1 320px}
+#onlinePanel summary {cursor:pointer; font-weight:600}
+#onlinePanel details {margin:12px 0 4px;font-size:.94rem}
+#onlinePanel input {max-width:100%; display:block; width:auto; font:inherit; padding:8px; margin:10px 0; color:var(--ink);background:var(--panel)}
+#onlinePanel small {font-size:.83rem}
+#onlinePanel small a {color:#c8dbd3}
+#onlinePanel [hidden],#onlinePanel[hidden],.empty-state[hidden]{display:none}
+.live-card .airport {font-size:clamp(1rem,2.2vw,1.55rem)}
+.live-card .route-line {display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap}
+.live-card .route-track,.live-card details{display:none}

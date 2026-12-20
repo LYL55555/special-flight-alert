@@ -10,6 +10,10 @@
 
 ---
 
+## 在线版
+
+线上页面由访客的浏览器直接查询 FR24。读取不到时刻表时，部分机场支持显示周边 25 海里内的 [adsb.lol](https://www.adsb.lol/) 实时位置（[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)）。附近飞机包含飞越航班，无法据此确认进出港。需要时刻表时可使用下方本地版，也可在浏览器内导入 JSON，文件不会上传。更新默认机型或涂装库后运行 `python scripts/web_rules.py` 同步网页规则。
+
 ## 功能概览
 
 所有模块都可以在本机运行；定时任务也可通过 GitHub Actions 在云端跑（家庭宽带访问 FR24 最稳定）。
@@ -39,20 +43,18 @@
 
 ---
 
-## 安装
+## 本地启动
 
-**环境要求：** Python 3.10+
+安装 Python 3.10 或更新版本，推荐 3.12。下载并解压后，Mac 双击 `Start.command`，Windows 双击 `Start.cmd`。也可以在项目根目录运行以下命令。
 
 ```bash
-git clone https://github.com/LYL55555/special-flight-alert.git
-cd special-flight-alert
-
-# 在仓库根目录执行，不要进 alert_engine 装
-pip install -r requirements.txt
-
-# 可选：Cursor MCP
-pip install -r mcp_server/requirements.txt
+# macOS / Linux
+./scripts/run_demo.sh
+# Windows
+py -3 run.py
 ```
+
+首次启动若缺依赖，程序会在项目中创建 `.venv` 并联网安装。网页启动后输入 PVD 或 BOS。保留终端窗口，按 Ctrl+C 停止。每个人都在自己的电脑上启动，FR24 请求使用这台电脑的网络出口，VPN 或代理可能改变实际出口。无需公网服务、隧道、Telegram 或别人的设备。
 
 **切勿把真实 Token 提交到 GitHub。** 凭证写在 `alert_engine/.env`（已 gitignore），或 GitHub **Repository Secrets**（CI 用），不要写进代码。
 
@@ -164,50 +166,27 @@ python main.py --loop --poll-seconds 14400 --airports PVD
 
 ---
 
-## 网页前端
+## 网页和联网自检
+
+网页和 API 共用本机地址，默认 `http://127.0.0.1:8080/`。端口冲突时自动顺延，以终端打印的网址为准。不要直接打开 HTML。可用 `--port 9000` 指定起始端口，`--no-browser` 关闭自动打开。
 
 ```bash
-./scripts/run_demo.sh
+./scripts/run_demo.sh --check PVD BOS
+# Windows
+py -3 run.py --check PVD BOS
 ```
 
-启动 API（8000 端口）和网页（8080 端口）。浏览器打开 **http://127.0.0.1:8080**，搜索 **PVD**、**JFK** 或 **LAX**。按 `Ctrl+C` 停止。
+自检会直接请求 FR24、解析时刻表并评分，不启动服务器、不发消息。出现 `FR24 OK` 表示读到了有效时刻表，`in window` 为筛选时间范围内的航班数，`matches` 为命中数。零命中可以是正常结果。任一机场失败时退出码为 1。
 
-### 端口被占用？
+| 提示 | 含义和处理 |
+|---|---|
+| offline | 检查启动窗口是否仍在运行，并打开它显示的网址 |
+| dns / network | 本机无法解析域名或连接 FR24，检查网络及 DNS |
+| denied / 403 | FR24 拒绝请求，住宅网络也可能遇到。检查该网络的正常访问权限 |
+| local_limit / upstream_limit | 本机或 FR24 限流。稍后再试，成功结果缓存 5 分钟 |
+| invalid_schedule | 数据缺失或格式不符，不能据此判断没有航班 |
 
-```bash
-./scripts/stop_demo.sh   # 释放 8000 / 8080，顺带停掉 Docker
-./scripts/run_demo.sh
-```
-
-### 网页如何连 API
-
-默认配置在 `web/config.js`：
-
-```javascript
-window.APP_CONFIG = {
-  apiBaseUrl: "http://127.0.0.1:8000",
-};
-```
-
-如果 API 跑在其他端口：
-
-```bash
-cp web/config.local.js.example web/config.local.js
-# 修改 apiBaseUrl（此文件不会进 Git）
-```
-
-### 只启动 API（不要网页）
-
-```bash
-python3 -m uvicorn api.main:app --host 127.0.0.1 --port 8000
-```
-
-| 地址 | 用途 |
-|------|------|
-| http://127.0.0.1:8000/ | API 信息 |
-| http://127.0.0.1:8000/health | 健康检查 |
-| http://127.0.0.1:8000/docs | 接口文档 |
-| http://127.0.0.1:8000/api/scan?airport=PVD | 扫描机场 |
+`/health` 仅检查进程。实际查询用 `/api/scan?airport=PVD`。网页使用时刻表中的预计及计划时间，图片按需加载。夜间扣分按到达或出发机场的当地航班时间计算。航班换机或数据库过期可能影响涂装判断。
 
 ---
 
@@ -241,7 +220,7 @@ python main.py --help
 ## API 行为说明
 
 - 扫描成功：返回 `count`、`flights` 等字段
-- FR24 暂时不可用：返回 **HTTP 200** + `status: "degraded"`（不是 502），网页会提示「实时数据暂时不可用」
+- FR24 暂时不可用：返回 **HTTP 200** + `status: "degraded"`（不是 502），网页按 `error_code` 显示具体原因
 - **家庭网络**下数据最稳定；数据中心 IP（Render、GitHub Actions 等）常被 FR24/Cloudflare 拦截，因此项目默认**本地运行**
 
 ---
@@ -259,7 +238,7 @@ special-flight-alert/
 ├── scripts/
 │   ├── install_deps.sh  # 安装依赖
 │   ├── run_demo.sh      # 本地一键 Demo
-│   └── stop_demo.sh     # 释放端口
+│   └── stop_demo.sh     # 停止说明
 ├── requirements.txt     # 根目录 pip install
 └── tests/
 ```
@@ -270,7 +249,8 @@ special-flight-alert/
 
 ```bash
 pip install -r requirements.txt
-python3 -m pytest tests/test_api_routes.py -q
+python3 -m pip install pytest httpx
+python3 -m pytest tests -q
 ```
 
 ---

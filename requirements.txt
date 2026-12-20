@@ -1,7 +1,7 @@
 # Install from repo root only:
 #   pip install -r requirements.txt
 beautifulsoup4>=4.12
-curl_cffi>=0.7
+curl_cffi>=0.9
 fastapi>=0.110
 openpyxl>=3.1
 python-dotenv>=1.0
