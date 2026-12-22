@@ -12,6 +12,12 @@
 
 ## 在线版
 
+[直接查询（GitHub Pages）](https://lyl55555.github.io/special-flight-alert/) · [备用入口（Vercel）](https://special-flight-alert.vercel.app/) · [下载单文件版（ZIP）](https://lyl55555.github.io/special-flight-alert/Special-Flight-Alert.zip)
+
+单文件版解压后用电脑浏览器打开 `Special-Flight-Alert.html`，无需安装 Python，文件可以转发。页面已包含样式、查询代码和涂装库。实时查询仍需联网，网站和单文件版都由当前浏览器直接连接数据源。打开页面不代表一定能读到 FR24。若网络受限，可导入已保存的时刻表。
+
+推送网页更新到 `main` 后会自动更新 GitHub Pages 和 ZIP。已下载的文件需重新下载。也可在仓库根目录运行 `python scripts/build_pages.py` 生成 `dist/pages/`。
+
 线上页面由访客的浏览器直接查询 FR24。读取不到时刻表时，部分机场支持显示周边 25 海里内的 [adsb.lol](https://www.adsb.lol/) 实时位置（[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)）。附近飞机包含飞越航班，无法据此确认进出港。需要时刻表时可使用下方本地版，也可在浏览器内导入 JSON，文件不会上传。更新默认机型或涂装库后运行 `python scripts/web_rules.py` 同步网页规则。
 
 ## 功能概览

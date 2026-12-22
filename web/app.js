@@ -94,6 +94,7 @@ const COPY = {
     scanHint: "Search by city, airport name, or 3-letter airport code.",
     statusLabel: "Status",
     statusReady: "Ready",
+    portableDownload: "Single HTML file (ZIP)",
     localDownload: "Download local app",
     onlineInfo: "Search the next 24 hours via FR24. If the browser cannot read the board, we check live positions within 25 NM.",
     nearbyInfo: "Nearby now · 25 NM. Schedule unavailable. Positions include overflights and do not confirm arrivals or departures.",
@@ -184,7 +185,8 @@ const COPY = {
     scanHint: "可以输入城市、机场名，或三字机场码。",
     statusLabel: "状态",
     statusReady: "待搜索",
-    localDownload: "下载本地版",
+    portableDownload: "下载单文件版（ZIP）",
+    localDownload: "下载 Python 版",
     onlineInfo: "优先查询 FR24 未来 24 小时时刻表。若浏览器无法读取，则查询机场周边 25 海里的实时飞机。",
     nearbyInfo: "当前仅显示机场周边 25 海里的实时飞机，包含飞越航班。未获取到时刻表，无法确认这些飞机是否在本场起降。",
     nearby: "附近", seenAt: "最后接收", liveEmpty: "25 海里内已接收到的飞机暂时没有命中观察名单。",
@@ -271,6 +273,7 @@ const COPY = {
 const hosted = APP_CONFIG.hosted || location.protocol === "https:" && !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
 const panel = document.querySelector("#onlinePanel");
 panel.hidden = !hosted;
+document.querySelector("#portableDownload").hidden = location.protocol === "file:";
 const form = document.querySelector("#scanForm");
 const input = document.querySelector("#airportInput");
 const button = document.querySelector("#scanButton");
@@ -291,7 +294,7 @@ const template = document.querySelector("#flightCardTemplate");
 
 const airportPattern = /^[A-Za-z]{3,4}$/;
 let currentPayload = null;
-let currentLanguage = "en";
+let currentLanguage = /^zh/i.test(navigator.language) ? "zh" : "en";
 
 function t(key, params = {}) {
   let value = COPY[currentLanguage][key] || COPY.en[key] || key;

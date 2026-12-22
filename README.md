@@ -12,6 +12,12 @@ This repo is designed as a **local-first** project: run the API and web UI on yo
 
 ## Browser version
 
+[Open scanner (GitHub Pages)](https://lyl55555.github.io/special-flight-alert/) · [Vercel mirror](https://special-flight-alert.vercel.app/) · [Download single-file edition (ZIP)](https://lyl55555.github.io/special-flight-alert/Special-Flight-Alert.zip)
+
+Unzip and open `Special-Flight-Alert.html` in a desktop browser. Share the file directly if the site is hard to reach. It includes the UI and watch list. Live queries still need internet access to the data providers from your browser. If unavailable, import a saved schedule.
+
+Changes to web assets on `main` republish Pages and the ZIP. Download a new copy to update a saved file. To build locally run `python scripts/build_pages.py` from the repository root and open `dist/pages/`.
+
 The hosted web UI queries FR24 directly from the visitor's browser. If the schedule cannot be read, supported airports can show live positions within 25 NM from [adsb.lol](https://www.adsb.lol/) ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)). The live view includes overflights. It does not establish arrivals or departures. For schedule-only use, run the local app below. Imported JSON stays in the browser. Run `python scripts/web_rules.py` after editing the default type or livery lists.
 
 ## Features
