@@ -516,8 +516,9 @@ time {
 .aircraft-media {
   position: relative;
   overflow: hidden;
-  height: 132px;
-  margin-bottom: 16px;
+  width: 100%;
+  aspect-ratio: 1.85;
+  margin-bottom: 10px;
   border-radius: 6px;
   background:
     linear-gradient(135deg, rgba(216, 255, 85, 0.18), transparent 46%),
@@ -540,7 +541,10 @@ time {
 }
 
 .photo-credit {
-  display: none;
+  margin: -3px 0 14px;
+  font: 500 .73rem/1.4 system-ui,sans-serif;
+  color: #455c53;
+  overflow-wrap: anywhere;
 }
 
 .photo-credit[hidden] {
@@ -968,13 +972,12 @@ summary {
 #method p {margin:8px 0}
 #sampleRecovery {display:flex;margin:0 auto 12px}
 .archived .radar-sweep {animation-play-state:paused}
-.airframe {position:absolute;width:56%;right:-1%;top:-6%;color:#b6ddc2;transform:rotate(38deg);opacity:.77}
-.airframe .outboard {display:none}
-.airframe.quad .outboard {display:block}
-.sample-media {background:linear-gradient(117deg,#0a342f,#205d51);isolation:isolate}
-.sample-media:before {content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 78% 54%,transparent 0 26px,#c5f0dd22 27px 28px)}
-.sample-media .aircraft-fallback {position:relative;background:linear-gradient(90deg,#0c362fe6,transparent 84%)}
-.sample-media .fallback-reg {font:600 .84rem/1.25 system-ui,sans-serif;max-width:70%;text-transform:none;color:#fff}
+#cases .aircraft-media { margin:0 0 10px }
+.photo-credit a, #cases .photo-credit a { color:inherit; font:inherit; text-decoration: underline; margin:0 }
+.aircraft-media img { transition: transform .18s ease }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .aircraft-media:hover img { transform: scale(1.035) }
+}
 .frequency {display:grid;gap:4px;background:#e6f0e9;border-radius:6px;padding:11px 12px;margin:14px 0 8px;font: .85rem/1.4 system-ui,sans-serif;overflow-wrap:anywhere}
 .frequency strong {color:var(--radar-mid)}
 .frequency small {color:#46594d;font-size:.81rem}
@@ -1002,6 +1005,5 @@ summary {
   .tool-row select {padding:0 4px;width:100%;font-size:.88rem}
   #archiveBar {padding:12px}
   #archiveBar span {width:100%}
-  .airframe {width:55%;max-width:195px}
 }
 @media(prefers-reduced-motion:reduce) {.flight-card,.radar-sweep,.plot {animation:none}}

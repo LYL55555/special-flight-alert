@@ -15,6 +15,8 @@ def test_pages_is_self_contained(tmp_path):
     assert "https://api.flightradar24.com/" in html
     assert "https://api.adsb.lol/" in html
     assert "vercel.app" not in html
+    assert html.count("data:image/jpeg;base64,") == 20
+    assert "./previews/" not in html
 
 
 def test_offline_archive_matches_source():

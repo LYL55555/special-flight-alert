@@ -1,4 +1,5 @@
 """Package the static scanner. Only checked-in public web assets are inputs."""
+from base64 import b64encode
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -9,7 +10,7 @@ NAME = "Special-Flight-Alert"
 
 def bundle():
     html = (WEB / "index.html").read_text(encoding="utf-8")
-    for name in ("styles.css", "config.js", "online.js", "boston.js", "insights.js", "app.js"):
+    for name in ("styles.css", "config.js", "online.js", "boston.js", "catalog.js", "photos.js", "insights.js", "app.js"):
         css = name.endswith(".css")
         tag = "style" if css else "script"
         reference = (f'<link rel="stylesheet" href="./{name}" />' if css
@@ -17,6 +18,14 @@ def bundle():
         content = (WEB / name).read_text(encoding="utf-8")
         if html.count(reference) != 1 or f"</{tag}" in content.lower():
             raise ValueError(f"Check inline asset: {name}")
+        if name == "catalog.js":
+            for photo in (WEB / "previews").glob("*.jpg"):
+                src = f"./previews/{photo.name}"
+                if content.count(src) != 1:
+                    raise ValueError(f"Check photo attribution: {src}")
+                content = content.replace(src, "data:image/jpeg;base64," + b64encode(photo.read_bytes()).decode("ascii"))
+            if "./previews/" in content:
+                raise ValueError("Missing aircraft preview")
         if name == "config.js":
             # Keep direct browser queries even when opened from a local file.
             content += "\nwindow.APP_CONFIG.hosted = true;"

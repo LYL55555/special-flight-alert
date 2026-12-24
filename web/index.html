@@ -127,14 +127,14 @@
               <label>
                 <span data-i18n="sortLabel">Sort</span>
                 <select id="sortMode">
-                  <option value="time-asc" data-i18n="sortTimeAsc">Time early-late</option>
-                  <option value="time-desc" data-i18n="sortTimeDesc">Time late-early</option>
+                  <option value="time-asc" data-i18n="sortTimeAsc">Earliest first</option>
+                  <option value="time-desc" data-i18n="sortTimeDesc">Latest first</option>
                   <option value="airline-asc" data-i18n="sortAirlineAsc">Airline A-Z</option>
                   <option value="airline-desc" data-i18n="sortAirlineDesc">Airline Z-A</option>
                   <option value="type-asc" data-i18n="sortAircraftAsc">Aircraft A-Z</option>
                   <option value="type-desc" data-i18n="sortAircraftDesc">Aircraft Z-A</option>
-                  <option value="registration-asc" data-i18n="sortRegAsc">Registration A-Z</option>
-                  <option value="registration-desc" data-i18n="sortRegDesc">Registration Z-A</option>
+                  <option value="registration-asc" data-i18n="sortRegAsc">Tail A-Z</option>
+                  <option value="registration-desc" data-i18n="sortRegDesc">Tail Z-A</option>
                 </select>
               </label>
             </div>
@@ -160,21 +160,27 @@
           <a href="https://github.com/LYL55555/special-flight-alert/blob/main/sample%20data/BOS/alerts_BOS_2026-03-22_sample.csv" target="_blank" rel="noreferrer" data-i18n="openCSV">BOS scan log ↗</a>
         </div>
         <div class="case-list">
-          <article>
+          <article data-photo="N809JB">
+            <a class="aircraft-media" target="_blank" rel="noopener"><img alt="" loading="lazy" /></a>
+            <div class="photo-credit"></div>
             <p class="case-label" data-i18n="liveryCase">Special livery</p>
             <h3>N809JB <span>· A320</span></h3>
             <p class="case-route">RSW → BOS → DCA → BOS → RSW</p>
             <p data-i18n="liveryStory"></p>
             <button type="button" data-tail="N809JB" data-i18n="liveryAction">Replay 4 flights</button>
           </article>
-          <article>
+          <article data-photo="D-ABVU">
+            <a class="aircraft-media" target="_blank" rel="noopener"><img alt="" loading="lazy" /></a>
+            <div class="photo-credit"></div>
             <p class="case-label" data-i18n="typeCase">Rare type</p>
             <h3>D-ABVU <span>· B744</span></h3>
             <p class="case-route">FRA → BOS → FRA</p>
             <p data-i18n="typeStory"></p>
             <button type="button" data-tail="D-ABVU" data-i18n="typeAction">Replay LH422 and LH423</button>
           </article>
-          <article>
+          <article data-photo="D-AIMC">
+            <a class="aircraft-media" target="_blank" rel="noopener"><img alt="" loading="lazy" /></a>
+            <div class="photo-credit"></div>
             <p class="case-label" data-i18n="divertCase">Diversion · reported</p>
             <h3>D-AIMC <span>· A388</span></h3>
             <p class="case-route">IAD → <strong>BOS</strong> → MUC</p>
@@ -187,26 +193,15 @@
 
     <template id="flightCardTemplate">
       <article class="flight-card">
-        <a class="aircraft-media" target="_blank" rel="noreferrer">
+        <a class="aircraft-media" target="_blank" rel="noopener">
           <img alt="" loading="lazy" />
-          <span class="photo-credit"></span>
-          <div class="airframe" aria-hidden="true" hidden>
-            <svg viewBox="0 0 220 180" fill="currentColor">
-              <path d="M110 5Q118 9 118 29V68L203 121L204 130L118 101L116 147L144 166V172L111 164L110 177L109 164L76 172V166L104 147L102 101L16 130L17 121L102 68V29Q102 9 110 5"/>
-              <rect x="68" y="78" width="11" height="24" rx="4"/>
-              <rect x="141" y="78" width="11" height="24" rx="4"/>
-              <g class="outboard">
-                <rect x="39" y="97" width="10" height="22" rx="4"/>
-                <rect x="171" y="97" width="10" height="22" rx="4"/>
-              </g>
-            </svg>
-          </div>
           <div class="aircraft-fallback">
             <span class="fallback-type"></span>
             <span class="fallback-reg"></span>
           </div>
         </a>
 
+        <div class="photo-credit" hidden></div>
         <div class="flight-card-top">
           <div class="time-block">
             <span class="time-label"></span>
@@ -288,6 +283,8 @@
 
     <script src="./online.js"></script>
     <script src="./boston.js"></script>
+    <script src="./catalog.js"></script>
+    <script src="./photos.js"></script>
     <script src="./insights.js"></script>
     <script src="./app.js"></script>
   </body>

@@ -146,3 +146,11 @@ def test_diagnostic_exit_status(monkeypatch):
     assert asyncio.run(run.check(["PVD"])) == 0
     mock_board(monkeypatch, [None])
     assert asyncio.run(run.check(["BOS"])) == 1
+
+
+def test_sample_photo_is_served_locally(client):
+    for asset in ("catalog.js", "photos.js"):
+        assert client.get("/" + asset).status_code == 200
+    photo = client.get("/previews/N809JB.jpg")
+    assert photo.headers["content-type"] == "image/jpeg"
+    assert photo.content.startswith(b"\xff\xd8")

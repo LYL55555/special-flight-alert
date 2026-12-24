@@ -43,6 +43,11 @@ const AIRPORTS = [
 ];
 
 const AIRLINE_ZH = {
+  "Lufthansa": "汉莎航空",
+  "Azores Airlines": "亚速尔航空",
+  "Swiss": "瑞士国际航空",
+  "UPS": "联合包裹航空",
+  "FedEx": "联邦快递",
   "Air China": "中国国际航空",
   "Alaska Airlines": "阿拉斯加航空",
   "American Airlines": "美国航空",
@@ -72,6 +77,14 @@ const AIRLINE_ZH = {
 };
 
 const LIVERY_ZH = {
+  "DIRECTV On Board": "DIRECTV 机上电视涂装",
+  "Puerto Rico Livery": "波多黎各涂装",
+  "Boston Celtics Livery": "波士顿凯尔特人队涂装",
+  "First flight from Boston Livery": "波士顿首航纪念涂装",
+  "Wanderlust Livery": "Wanderlust 旅行主题涂装",
+  "Inspire Livery": "Inspire 主题涂装",
+  "Jaragua the Ricord's Rock Iguana Livery": "岩鬣蜥 Jaragua 涂装",
+  "Hugh the Manatee Livery": "海牛 Hugh 涂装",
   "Boston Bruins Livery": "波士顿棕熊队涂装",
   "BlueUnity Tailfin": "BlueUnity 尾翼",
   "Disneyland-Pixar Toy Story Livery": "迪士尼-皮克斯《玩具总动员》涂装",
@@ -88,6 +101,8 @@ const LIVERY_ZH = {
 const COPY = {
   en: {
     brand: "Special Flight Watch",
+    typePhoto: "Airline & type reference", loadingPhoto: "Loading photo",
+    fullPhoto: "Open original photo", liveMode: "Live", resultsLabel: "Scan results",
     sampleButton: "Try sample airport", sampleHint: "40 matches · works offline",
     sample: "Sample", archive: "Archive", archiveDate: "BOS · 22–23 MAR 2026",
     archiveNote: "Saved watch list · 24 arrivals and 16 departures",
@@ -163,14 +178,14 @@ const COPY = {
     airlineLabel: "Airline",
     allAirlines: "All airlines",
     sortLabel: "Sort",
-    sortTimeAsc: "Time early-late",
-    sortTimeDesc: "Time late-early",
+    sortTimeAsc: "Earliest first",
+    sortTimeDesc: "Latest first",
     sortAirlineAsc: "Airline A-Z",
     sortAirlineDesc: "Airline Z-A",
     sortAircraftAsc: "Aircraft A-Z",
     sortAircraftDesc: "Aircraft Z-A",
-    sortRegAsc: "Registration A-Z",
-    sortRegDesc: "Registration Z-A",
+    sortRegAsc: "Tail A-Z",
+    sortRegDesc: "Tail Z-A",
     emptyState: "Search for an airport to see unusual aircraft, special liveries, and rare types.",
     searchingTitle: "Searching {airport}",
     searchingBody: "Checking upcoming flights. This can take a few seconds.",
@@ -236,6 +251,8 @@ const COPY = {
     collecting: "近 90 天 · 本机尚无往日记录", noStorage: "当前浏览器无法保存 90 天历史",
     archiveCount: "显示 {n} / 40 条命中", watchType: "关注机型",
     brand: "特殊航班观察",
+    typePhoto: "同航司机型参考图", loadingPhoto: "正在加载照片",
+    fullPhoto: "查看原图", liveMode: "实时", resultsLabel: "查询结果",
     headline: "查找机场附近值得拍的特殊飞机。",
     airportLabel: "机场或城市",
     scanButton: "搜索",
@@ -282,8 +299,8 @@ const COPY = {
     airlineLabel: "航司",
     allAirlines: "全部航司",
     sortLabel: "排序",
-    sortTimeAsc: "时间从早到晚",
-    sortTimeDesc: "时间从晚到早",
+    sortTimeAsc: "从早到晚",
+    sortTimeDesc: "从晚到早",
     sortAirlineAsc: "航司 A-Z",
     sortAirlineDesc: "航司 Z-A",
     sortAircraftAsc: "机型 A-Z",
@@ -356,7 +373,7 @@ const clearHistory = document.querySelector("#clearHistory");
 let sampleTail = "";
 let previousBoard = null;
 let currentPayload = null;
-let currentLanguage = /^zh/i.test(navigator.language) ? "zh" : "en";
+let currentLanguage = "en";
 
 function t(key, params = {}) {
   let value = COPY[currentLanguage][key] || COPY.en[key] || key;
@@ -368,8 +385,6 @@ function t(key, params = {}) {
 
 function localizeAirline(name) {
   const raw = clean(name, "").trim();
-  const type = raw.match(/^Rare aircraft type:\s*(\w+)$/i);
-  if (type) return t("watchType") + (currentLanguage === "zh" ? "：" : ": ") + type[1];
   if (!raw || currentLanguage !== "zh") return raw;
   if (AIRLINE_ZH[raw]) return AIRLINE_ZH[raw];
   const normalized = normalizeAirlineName(raw);
@@ -378,8 +393,6 @@ function localizeAirline(name) {
 
 function localizeLivery(name) {
   const raw = clean(name, "").trim();
-  const type = raw.match(/^Rare aircraft type:\s*(\w+)$/i);
-  if (type) return t("watchType") + (currentLanguage === "zh" ? "：" : ": ") + type[1];
   if (!raw || currentLanguage !== "zh") return raw;
   if (LIVERY_ZH[raw]) return LIVERY_ZH[raw];
   const withoutSuffix = raw.replace(/\s+livery$/i, "").trim();
@@ -405,12 +418,18 @@ function localizeReason(reason) {
   const type = raw.match(/^Rare aircraft type:\s*(\w+)$/i);
   if (type) return t("watchType") + (currentLanguage === "zh" ? "：" : ": ") + type[1];
   if (!raw || currentLanguage !== "zh") return raw;
+  if (/^Military operator ICAO:/i.test(raw)) return raw.replace(/^Military operator ICAO:/i, "军用运营方 ICAO 代码");
   const special = raw.match(/^Special livery:\s*(.+)$/i);
   if (special) return `${t("specialLivery")}：${localizeLivery(special[1].trim())}`;
   return raw;
 }
 
 function applyLanguage() {
+  document.title = t("brand");
+  document.querySelector(".scan-deck").setAttribute("aria-label", t("brand"));
+  board.setAttribute("aria-label", t("resultsLabel"));
+  document.querySelector("#scopeMode").textContent = currentPayload?.sample ? t("sample") : t("liveMode");
+  renderCasePhotos();
   document.documentElement.lang = currentLanguage === "zh" ? "zh-Hans" : "en";
   document.body.classList.toggle("lang-zh", currentLanguage === "zh");
   document.querySelectorAll("[data-i18n]").forEach((node) => {
@@ -547,7 +566,7 @@ function formatQueryTime(payload) {
   if (!payload.queried_at) return "";
   const date = new Date(payload.queried_at);
   if (Number.isNaN(date.getTime())) return payload.queried_at;
-  return date.toLocaleString(currentLanguage === "zh" ? "zh-CN" : undefined, {
+  return date.toLocaleString(currentLanguage === "zh" ? "zh-CN" : "en-US", {
     month: "short",
     day: "numeric",
     hour: "2-digit",
@@ -647,7 +666,7 @@ function matchTitle(flight) {
   const sep = currentLanguage === "zh" ? "：" : ": ";
 
   if (livery) return `${t("specialLivery")}${sep}${localizeLivery(livery)}`;
-  if (military) return military;
+  if (military) return localizeReason(military);
   if (special) return localizeReason(special);
   if (type) return `${t("watchType")}${sep}${type}`;
   return localizeReason(reasons[0]) || "Rule match";
@@ -700,54 +719,89 @@ function normalizeAirlineName(value) {
   return match ? match[1] : name;
 }
 
-function decorateMedia(card, flight, sample) {
-  const img = card.querySelector("img");
-  const media = card.querySelector(".aircraft-media");
-  const credit = card.querySelector(".photo-credit");
-  const fallback = card.querySelector(".aircraft-fallback");
-  const imageUrl = flight.image_url || flight.photo_url || flight.links?.image ||
-    (!hosted && !sample && flight.registration ? `/api/photo?reg=${encodeURIComponent(flight.registration)}` : null);
-
-  const photoTarget = flight.links?.jetphotos || flight.jetphotos_url || flight.photo_page_url || flight.links?.planespotters;
-  if (photoTarget) {
-    media.href = photoTarget;
-    media.removeAttribute("aria-disabled");
-  } else {
-    media.removeAttribute("href");
-    media.setAttribute("aria-disabled", "true");
+const photoJobs = new WeakMap();
+const photoObserver = window.IntersectionObserver && new IntersectionObserver(entries => {
+  for (const {target, isIntersecting} of entries) {
+    if (!isIntersecting) continue;
+    photoObserver.unobserve(target);
+    if (target.isConnected) photoJobs.get(target)?.();
   }
-  card.querySelector(".fallback-type").textContent = clean(flight.aircraft_type, t("aircraft"));
-  card.querySelector(".fallback-reg").textContent = `${clean(flight.registration, t("fallbackNoReg"))} · ${t("fallbackNoPhoto")}`;
+}, {rootMargin:"350px"});
 
-  if (sample) {
-    media.classList.add("sample-media");
-    card.querySelector(".fallback-reg").textContent = flight.livery_name
-      ? localizeLivery(flight.livery_name) : t("watchType");
-    const aircraft = card.querySelector(".airframe");
-    aircraft.classList.toggle("quad", flight.aircraft_type === "B744");
-    aircraft.hidden = false;
+function displayPhoto(media, credit, photo, reg) {
+  const img = media.querySelector("img");
+  const label = photo.reference ? t("typePhoto") : reg;
+  img.alt = label + " · " + t("photos");
+  media.href = photo.link;
+  media.title = photo.title || t("fullPhoto");
+  media.removeAttribute("aria-disabled");
+  credit.replaceChildren();
+  if (photo.reference) credit.append(label + " · ");
+  if (photo.author) credit.append("© " + photo.author);
+  if (photo.license) {
+    const license = document.createElement("a");
+    license.href = photo.licenseUrl;
+    license.target = "_blank";
+    license.rel = "noopener";
+    license.textContent = photo.license;
+    credit.append(" · ", license);
   }
-  if (!imageUrl) {
-    media.hidden = false;
-    img.hidden = true;
-    credit.hidden = true;
-    fallback.hidden = false;
-    return;
-  }
-
-  media.hidden = false;
-  credit.textContent = "";
-  credit.hidden = true;
-  img.src = imageUrl;
-  img.alt = `${clean(flight.registration, "Aircraft")} photo`;
+  credit.hidden = !credit.textContent;
+  media.querySelector(".aircraft-fallback")?.setAttribute("hidden", "");
   img.hidden = false;
-  fallback.hidden = true;
-  img.addEventListener("error", () => {
-    media.hidden = false;
-    img.hidden = true;
-    credit.hidden = true;
+  img.src = photo.src;
+}
+
+function decorateMedia(card, flight, sample, imported) {
+  const media = card.querySelector(".aircraft-media");
+  const img = media.querySelector("img");
+  const credit = card.querySelector(".photo-credit");
+  const fallback = media.querySelector(".aircraft-fallback");
+  const reg = registrationKey(flight);
+  const local = window.FlightPhotos.archive(flight);
+  const target = flight.links?.jetphotos || flight.jetphotos_url || flight.links?.planespotters;
+  const fail = () => {
+    img.hidden = credit.hidden = true;
     fallback.hidden = false;
-  });
+    if (target) media.href = target;
+    else media.removeAttribute("href");
+    media.querySelector(".fallback-reg").textContent =
+      (reg || t("fallbackNoReg")) + " · " + t("fallbackNoPhoto");
+  };
+  const showLocal = () => {
+    if (!local) return fail();
+    img.onerror = fail;
+    displayPhoto(media, credit, local, reg);
+  };
+  media.querySelector(".fallback-type").textContent = clean(flight.aircraft_type, t("aircraft"));
+  fail();
+  // Sample and imported files never send registrations to an external photo service.
+  if (sample || imported || !reg || (local && !local.reference)) return showLocal();
+  media.querySelector(".fallback-reg").textContent = reg + " · " + t("loadingPhoto");
+  const load = async () => {
+    const src = flight.image_url || flight.photo_url || flight.links?.image;
+    const photo = src && (flight.photo_page_url || target)
+      ? {src, link:flight.photo_page_url || target, author:flight.photo_credit}
+      : await window.FlightPhotos.lookup(reg);
+    if (!media.isConnected) return;
+    if (!photo) return showLocal();
+    img.onerror = showLocal;
+    displayPhoto(media, credit, photo, reg);
+  };
+  if (!photoObserver) queueMicrotask(load);
+  else {
+    photoJobs.set(media, load);
+    photoObserver.observe(media);
+  }
+}
+
+function renderCasePhotos() {
+  for (const article of document.querySelectorAll("[data-photo]")) {
+    const reg = article.dataset.photo;
+    const media = article.querySelector(".aircraft-media");
+    const credit = article.querySelector(".photo-credit");
+    displayPhoto(media, credit, window.AircraftPhotos[reg], reg);
+  }
 }
 
 function operatorKey(flight) {
@@ -859,7 +913,7 @@ function showFrequency(card, flight, stats) {
 
 function boardMode(sample) {
   archiveBar.hidden = !sample;
-  document.querySelector("#scopeMode").textContent = sample ? t("sample") : "LIVE";
+  document.querySelector("#scopeMode").textContent = sample ? t("sample") : t("liveMode");
   document.querySelector(".radar-panel").classList.toggle("archived", sample);
   document.querySelector("#sampleRecovery").hidden = true;
   document.querySelector("#method").hidden = true;
@@ -873,6 +927,7 @@ function renderFlights(payload) {
   showSource(payload);
   updateAirlineFilter(payload.sample && sampleTail
     ? {flights:payload.flights.filter(f => f.registration === sampleTail)} : payload);
+  photoObserver?.disconnect();
   resultsList.innerHTML = "";
 
   if (payload.status === "degraded") {
@@ -924,7 +979,7 @@ function renderFlights(payload) {
     });
     const time = flight._primaryTime;
     card.style.setProperty("--delay", `${Math.min(index, 6) * 45}ms`);
-    decorateMedia(card, flight, payload.sample);
+    decorateMedia(card, flight, payload.sample, payload.imported);
     showFrequency(card, flight, stats);
     const sourceLabel = flight.source === "schedule" ? t("sourceSchedule") : t("sourceLive");
     card.querySelector(".flight-kicker").textContent = (payload.sample ? t("archive") : sourceLabel).toUpperCase();
@@ -969,7 +1024,7 @@ function renderFlights(payload) {
     setActionLink(card.querySelector(".fr24-link"), flight.links?.fr24);
     setActionLink(
       card.querySelector(".photo-link"),
-      flight.links?.jetphotos || flight.jetphotos_url || flight.photo_page_url || flight.links?.planespotters
+      flight.links?.jetphotos || flight.jetphotos_url || flight.photo_page_url || flight.links?.planespotters || window.FlightPhotos.archive(flight)?.link
     );
 
     resultsList.append(card);
@@ -1028,6 +1083,7 @@ async function scanAirport(airport) {
     showSource({});
     document.querySelector("#importMessage").textContent = "";
   }
+  photoObserver?.disconnect();
   resultsList.innerHTML = "";
   setStatus(t("statusSearching"), "working");
   countText.textContent = "--";
@@ -1058,6 +1114,7 @@ form.addEventListener("submit", (event) => {
     board.hidden = false;
     setStatus(t("statusInvalid"), "bad");
     currentPayload = null;
+    photoObserver?.disconnect();
     resultsList.innerHTML = "";
     resultTitle.textContent = t("airportNeeded");
     emptyState.hidden = false;

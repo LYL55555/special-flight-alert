@@ -13,6 +13,7 @@ from typing import Any, AsyncIterator, Deque
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, RedirectResponse
 
 
@@ -199,8 +200,11 @@ async def run_scan(airport: str, client: str = "local") -> dict[str, Any]:
     return payload
 
 
+app.mount("/previews", StaticFiles(directory=WEB / "previews"), name="previews")
+
+
 @app.get("/{asset}", include_in_schema=False)
 def web_asset(asset: str):
-    if asset not in {"index.html", "config.js", "styles.css", "app.js", "online.js", "boston.js", "insights.js"}:
+    if asset not in {"index.html", "config.js", "styles.css", "app.js", "online.js", "boston.js", "insights.js", "catalog.js", "photos.js"}:
         raise HTTPException(status_code=404)
     return FileResponse(WEB / asset, headers={"Cache-Control": "no-cache"})
