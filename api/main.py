@@ -201,6 +201,6 @@ async def run_scan(airport: str, client: str = "local") -> dict[str, Any]:
 
 @app.get("/{asset}", include_in_schema=False)
 def web_asset(asset: str):
-    if asset not in {"index.html", "config.js", "styles.css", "app.js", "online.js"}:
+    if asset not in {"index.html", "config.js", "styles.css", "app.js", "online.js", "boston.js", "insights.js"}:
         raise HTTPException(status_code=404)
     return FileResponse(WEB / asset, headers={"Cache-Control": "no-cache"})

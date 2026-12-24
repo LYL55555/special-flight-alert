@@ -12,6 +12,10 @@ This repo is designed as a **local-first** project: run the API and web UI on yo
 
 ## Browser version
 
+[Try Boston Logan without FR24](https://lyl55555.github.io/special-flight-alert/#sample). Filter, sort and inspect 40 alerts saved on March 22–23, 2026. Replay four flights by JetBlue’s N809JB and both legs of Lufthansa’s D-ABVU. The LH415 diversion is a [reported example](https://aerocorner.com/news/lufthansa-lh415-a380-boston-diversion/). Run `python scripts/build_sample.py` to rebuild the sample from the BOS CSV.
+
+**How common is this aircraft?** The sample’s 2/40 for the 747-400 refers to the archived alerts alone. Live scans calculate shares across all loaded flights with known types before filtering. This browser stores deduplicated schedules per site and airport. The rolling count covers the previous 90 UTC dates and shows how many dates have observations. History starts empty, coverage may be partial and schedules cannot confirm actual movements. Samples, imports and nearby positions stay out of history. Expand the frequency notes to clear an airport’s history.
+
 [Open scanner (GitHub Pages)](https://lyl55555.github.io/special-flight-alert/) · [Vercel mirror](https://special-flight-alert.vercel.app/) · [Download single-file edition (ZIP)](https://lyl55555.github.io/special-flight-alert/Special-Flight-Alert.zip)
 
 Unzip and open `Special-Flight-Alert.html` in a desktop browser. Share the file directly if the site is hard to reach. It includes the UI and watch list. Live queries still need internet access to the data providers from your browser. If unavailable, import a saved schedule.

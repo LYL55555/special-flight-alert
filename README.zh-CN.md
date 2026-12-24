@@ -12,6 +12,10 @@
 
 ## 在线版
 
+[直接体验波士顿示例机场](https://lyl55555.github.io/special-flight-alert/#sample) · 无需连接 FR24。示例包含 2026 年 3 月 22–23 日 BOS 的 40 条历史提醒，可筛选、排序和展开详情。拍机记录可回放捷蓝 N809JB 的四个航段和汉莎 D-ABVU 的往返航段。LH415 备降案例来自[公开报道](https://aerocorner.com/news/lufthansa-lh415-a380-boston-diversion/)。运行 `python scripts/build_sample.py` 可从仓库内的 BOS CSV 重新生成示例。
+
+**怎么看频次？** 示例中 747-400 占 2/40，分母仅包含存档提醒。实时查询按筛选前读到的所有已知机型班次统计。网页在当前浏览器按站点和机场保存去重后的排班记录，展示过去 90 个 UTC 日期内的机型频次和实际覆盖天数。首次使用没有历史，单日可能只覆盖部分班次，排班不等于实际起降。示例、文件导入和附近飞机不计入历史。展开频次说明可清除该机场的历史。
+
 [直接查询（GitHub Pages）](https://lyl55555.github.io/special-flight-alert/) · [备用入口（Vercel）](https://special-flight-alert.vercel.app/) · [下载单文件版（ZIP）](https://lyl55555.github.io/special-flight-alert/Special-Flight-Alert.zip)
 
 单文件版解压后用电脑浏览器打开 `Special-Flight-Alert.html`，无需安装 Python，文件可以转发。页面已包含样式、查询代码和涂装库。实时查询仍需联网，网站和单文件版都由当前浏览器直接连接数据源。打开页面不代表一定能读到 FR24。若网络受限，可导入已保存的时刻表。

@@ -9,7 +9,7 @@ NAME = "Special-Flight-Alert"
 
 def bundle():
     html = (WEB / "index.html").read_text(encoding="utf-8")
-    for name in ("styles.css", "config.js", "online.js", "app.js"):
+    for name in ("styles.css", "config.js", "online.js", "boston.js", "insights.js", "app.js"):
         css = name.endswith(".css")
         tag = "style" if css else "script"
         reference = (f'<link rel="stylesheet" href="./{name}" />' if css

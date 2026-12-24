@@ -47,7 +47,7 @@
     return board;
   }
   function schedule(packets,airport,now=Date.now()/1000) {
-    const flights=[], seen=new Set();
+    const flights=[], observations=[], seen=new Set();
     let scanned=0;
     for(const packet of packets) {
       const board=read(packet,airport);
@@ -59,9 +59,10 @@
         const local=stamp(at,(movement==="arrival"?arr:dep)?.timezone);
         const fn=f.identification?.number?.default || f.identification?.callsign || "";
         const reg=f.aircraft?.registration || "";
-        const key=movement+"|"+(f.identification?.row || fn+"|"+at+"|"+reg);
+        const key=movement+"|"+(f.identification?.row || fn+"|"+(s?.[movement] || at)+"|"+(fn ? "" : reg));
         if(seen.has(key)) continue;
         seen.add(key); scanned++;
+        observations.push([f.aircraft?.model?.code || "", reg, s?.[movement], key]);
         const data=match(reg,f.aircraft?.model?.code || "",f.airline?.name || "",f.airline?.code?.icao || "",Number(local.slice(11,13)));
         if(!data) continue;
         if(fn) data.links.fr24="https://www.flightradar24.com/data/flights/"+encodeURIComponent(fn.toLowerCase());
@@ -71,7 +72,7 @@
           estimated_departure_local:stamp(e?.departure,dep?.timezone),estimated_arrival_local:stamp(e?.arrival,arr?.timezone)});
       }
     }
-    return {airport,flights,scanned,count:flights.length,queried_at:iso(now)};
+    return {airport,flights,observations,scanned,count:flights.length,queried_at:iso(now)};
   }
   function nearby(packet,airport) {
     const rows=packet?.ac || packet?.aircraft;
@@ -79,11 +80,12 @@
     const now=Date.now()/1000;
     const stampTime=Number(packet.now) > 1e12 ? packet.now/1000 : Number(packet.now);
     if(stampTime && Math.abs(now-stampTime)>300) throw Error("stale");
-    const flights=[];
+    const flights=[], observations=[];
     let scanned=0;
     for(const a of rows) {
       if (a.seen>120 || a.seen_pos>120) continue;
       scanned++;
+      observations.push([a.t, a.r]);
       const fn=(a.flight || "").trim();
       const data=match(a.r || "",a.t || "",a.ownOp || "",fn.slice(0,3),-1);
       if(!data) continue;
@@ -92,7 +94,7 @@
       flights.push({...data,flight_number:fn,source:"live",movement:"nearby",origin:airport,
         destination:height,primary_time:iso(time),primary_time_local:stamp(time),primary_time_label:"time"});
     }
-    return {airport,flights,scanned,count:flights.length,nearby:true,queried_at:iso(stampTime||now)};
+    return {airport,flights,observations,scanned,count:flights.length,nearby:true,queried_at:iso(stampTime||now)};
   }
   const boardURL=(airport,page=1)=>"https://api.flightradar24.com/common/v1/airport.json?format=json&code="+encodeURIComponent(airport)+"&limit=100&page="+page;
   async function get(url,signal) {

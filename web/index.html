@@ -21,7 +21,7 @@
           <span class="plot plot-c"></span>
           <span class="plot plot-d"></span>
           <div class="scope-label">
-            <span>LIVE</span>
+            <span id="scopeMode">LIVE</span>
             <strong id="scopeAirport">PVD</strong>
           </div>
         </div>
@@ -53,6 +53,12 @@
             </div>
             <div id="airportSuggestions" class="suggestions" role="listbox"></div>
             <p id="scanHint" class="hint" data-i18n="scanHint">Search by city, airport name, or 3-letter airport code.</p>
+            <button type="button" id="sampleButton" class="sample-button">
+              <span data-i18n="sampleButton">Try sample airport</span>
+              <b>BOS</b>
+              <small data-i18n="sampleHint">40 matches · works offline</small>
+              <span aria-hidden="true">↗</span>
+            </button>
           </form>
 
           <div class="status-strip" aria-live="polite">
@@ -88,7 +94,14 @@
         </details>
         <small><a href="https://www.adsb.lol/" rel="noreferrer" target="_blank">adsb.lol</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">ODbL 1.0</a></small>
       </aside>
-      <section class="results-band" aria-label="Scan results">
+      <section id="board" class="results-band" tabindex="-1" aria-label="Scan results" hidden>
+        <div id="archiveBar" hidden>
+          <strong data-i18n="archiveDate">BOS · 22–23 MAR 2026</strong>
+          <span data-i18n="archiveNote">Archived watch list · 24 arrivals and 16 departures</span>
+          <button type="button" id="resetSample" data-i18n="resetSample">Show all 40</button>
+          <button type="button" id="caseJump" data-i18n="caseJump">Spotting notes ↓</button>
+          <button type="button" id="exitSample" data-i18n="exitSample">Exit sample</button>
+        </div>
         <div class="results-header">
           <div>
             <p class="eyebrow" data-i18n="boardEyebrow">Current Board</p>
@@ -128,11 +141,47 @@
           </div>
         </div>
 
+        <details id="method" hidden>
+          <summary data-i18n="method">How we count frequency</summary>
+          <p id="scopeDescription"></p>
+          <p id="historyNote" data-i18n="historyNote"></p>
+          <button type="button" id="clearHistory" data-i18n="clearHistory">Clear this airport’s history</button>
+        </details>
         <div id="emptyState" class="empty-state">
           <p data-i18n="emptyState">Search for an airport to see unusual aircraft, special liveries, and rare types.</p>
         </div>
 
+        <button id="sampleRecovery" type="button" data-i18n="sampleButton" hidden>Try sample airport</button>
         <div id="resultsList" class="results-list"></div>
+      </section>
+      <section id="cases" tabindex="-1" aria-labelledby="caseTitle">
+        <div class="case-head">
+          <h2 id="caseTitle" data-i18n="caseTitle">Spotting notes</h2>
+          <a href="https://github.com/LYL55555/special-flight-alert/blob/main/sample%20data/BOS/alerts_BOS_2026-03-22_sample.csv" target="_blank" rel="noreferrer" data-i18n="openCSV">BOS scan log ↗</a>
+        </div>
+        <div class="case-list">
+          <article>
+            <p class="case-label" data-i18n="liveryCase">Special livery</p>
+            <h3>N809JB <span>· A320</span></h3>
+            <p class="case-route">RSW → BOS → DCA → BOS → RSW</p>
+            <p data-i18n="liveryStory"></p>
+            <button type="button" data-tail="N809JB" data-i18n="liveryAction">Replay 4 flights</button>
+          </article>
+          <article>
+            <p class="case-label" data-i18n="typeCase">Rare type</p>
+            <h3>D-ABVU <span>· B744</span></h3>
+            <p class="case-route">FRA → BOS → FRA</p>
+            <p data-i18n="typeStory"></p>
+            <button type="button" data-tail="D-ABVU" data-i18n="typeAction">Replay LH422 and LH423</button>
+          </article>
+          <article>
+            <p class="case-label" data-i18n="divertCase">Diversion · reported</p>
+            <h3>D-AIMC <span>· A388</span></h3>
+            <p class="case-route">IAD → <strong>BOS</strong> → MUC</p>
+            <p data-i18n="divertStory"></p>
+            <a href="https://aerocorner.com/news/lufthansa-lh415-a380-boston-diversion/" target="_blank" rel="noreferrer" data-i18n="divertAction">Read the report ↗</a>
+          </article>
+        </div>
       </section>
     </main>
 
@@ -141,6 +190,17 @@
         <a class="aircraft-media" target="_blank" rel="noreferrer">
           <img alt="" loading="lazy" />
           <span class="photo-credit"></span>
+          <div class="airframe" aria-hidden="true" hidden>
+            <svg viewBox="0 0 220 180" fill="currentColor">
+              <path d="M110 5Q118 9 118 29V68L203 121L204 130L118 101L116 147L144 166V172L111 164L110 177L109 164L76 172V166L104 147L102 101L16 130L17 121L102 68V29Q102 9 110 5"/>
+              <rect x="68" y="78" width="11" height="24" rx="4"/>
+              <rect x="141" y="78" width="11" height="24" rx="4"/>
+              <g class="outboard">
+                <rect x="39" y="97" width="10" height="22" rx="4"/>
+                <rect x="171" y="97" width="10" height="22" rx="4"/>
+              </g>
+            </svg>
+          </div>
           <div class="aircraft-fallback">
             <span class="fallback-type"></span>
             <span class="fallback-reg"></span>
@@ -188,6 +248,11 @@
           <p class="livery-description"></p>
         </div>
 
+        <div class="frequency">
+          <strong></strong>
+          <span></span>
+          <small></small>
+        </div>
         <details>
           <summary data-i18n="details">Details</summary>
           <dl class="details-grid">
@@ -222,6 +287,8 @@
     </template>
 
     <script src="./online.js"></script>
+    <script src="./boston.js"></script>
+    <script src="./insights.js"></script>
     <script src="./app.js"></script>
   </body>
 </html>

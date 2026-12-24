@@ -925,3 +925,83 @@ summary {
 .live-card .airport {font-size:clamp(1rem,2.2vw,1.55rem)}
 .live-card .route-line {display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap}
 .live-card .route-track,.live-card details{display:none}
+
+[hidden], .card-actions a[hidden] {display:none !important}
+.sample-button, .case-list button, #archiveBar button, #clearHistory, #sampleRecovery {
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  width:auto; min-width:0; min-height:38px; padding:7px 13px; color:var(--radar);
+  background:transparent; border:1px solid var(--radar-mid); border-radius:6px;
+  font:700 .94rem/1.35 system-ui,sans-serif; box-shadow:none; text-transform:none;
+}
+.sample-button {justify-content:flex-start;background:var(--radar);color:white;min-height:48px;margin-top:2px}
+.sample-button b {font:800 .88rem/1 monospace;letter-spacing:.1em;color:var(--signal)}
+.sample-button small {margin-left:auto;font-weight:500;color:#d9e8df}
+.sample-button:hover,.case-list button:hover,#clearHistory:hover,#sampleRecovery:hover {
+  background:var(--radar-mid);color:white;box-shadow:none;transform:none
+}
+#cases {margin:26px 0 15px}
+.case-head {display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.case-head h2 {font-size:clamp(1.6rem,3vw,2.25rem)}
+.case-list {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.case-list article {
+  display:flex; flex-direction:column; align-items:flex-start; padding:22px;
+  background:var(--panel); border:1px solid var(--line); border-top:4px solid var(--radar-mid);
+  border-radius:7px; font: .95rem/1.6 system-ui,sans-serif;
+}
+.case-list article:nth-child(2) {border-top-color:var(--blue)}
+.case-list article:last-child {border-top-color:#c4831b}
+.case-list h3 {font-size:1.45rem;text-align:left}
+.case-list h3 span {color:var(--muted)}
+.case-list .case-label {font-size:.75rem;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.case-route {margin:14px 0;font:700 .87rem/1.55 ui-monospace,monospace;color:var(--radar-mid)}
+.case-list button, .case-list a {margin-top:auto}
+#cases a {color:var(--radar-mid);font:700 .92rem/1.5 system-ui,sans-serif;text-underline-offset:3px}
+#board {scroll-margin-top:12px;outline:none}
+#archiveBar {display:flex;align-items:center;flex-wrap:wrap;gap:10px;background:var(--radar);color:white;
+  border-radius:6px;padding:12px 16px;margin-bottom:18px;font: .9rem/1.45 system-ui,sans-serif}
+#archiveBar strong {color:var(--signal)}
+#archiveBar span {margin-right:auto}
+#archiveBar button {color:white;border-color:#9cb7ac}
+#archiveBar button:hover {color:var(--radar);background:var(--signal)}
+#method {font: .92rem/1.5 system-ui,sans-serif;color:#405850}
+#method summary {font-size:.93rem;text-transform:none}
+#method p {margin:8px 0}
+#sampleRecovery {display:flex;margin:0 auto 12px}
+.archived .radar-sweep {animation-play-state:paused}
+.airframe {position:absolute;width:56%;right:-1%;top:-6%;color:#b6ddc2;transform:rotate(38deg);opacity:.77}
+.airframe .outboard {display:none}
+.airframe.quad .outboard {display:block}
+.sample-media {background:linear-gradient(117deg,#0a342f,#205d51);isolation:isolate}
+.sample-media:before {content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 78% 54%,transparent 0 26px,#c5f0dd22 27px 28px)}
+.sample-media .aircraft-fallback {position:relative;background:linear-gradient(90deg,#0c362fe6,transparent 84%)}
+.sample-media .fallback-reg {font:600 .84rem/1.25 system-ui,sans-serif;max-width:70%;text-transform:none;color:#fff}
+.frequency {display:grid;gap:4px;background:#e6f0e9;border-radius:6px;padding:11px 12px;margin:14px 0 8px;font: .85rem/1.4 system-ui,sans-serif;overflow-wrap:anywhere}
+.frequency strong {color:var(--radar-mid)}
+.frequency small {color:#46594d;font-size:.81rem}
+.results-list {grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));align-items:start}
+#queryTime {white-space:normal}
+#board .board-tools, .tool-row label, .tool-row select {min-width:0;max-width:100%}
+@media(max-width:800px) {
+  .case-list {grid-template-columns:1fr}
+  .control-panel {gap:16px;min-width:0;padding:18px}
+  .radar-panel {min-height:125px}
+  .scope-label {left:16px;bottom:14px}
+  .scope-label strong {font-size:3.5rem}
+  .masthead .eyebrow {padding-right:80px;font-size:.75rem}
+  h1 {max-width:16ch;font-size:clamp(2rem,8vw,3.5rem);line-height:1}
+  .lang-zh h1 {line-height:1.12}
+  .input-row {grid-template-columns:minmax(0,1fr) auto}
+  .input-row button {min-width:90px;padding:0 14px}
+  .sample-button {flex-wrap:wrap;gap:5px 8px;font-size:.9rem;padding:9px 10px}
+  .sample-button small {font-size:.73rem}
+  .status-strip {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .status-strip > div {padding:9px 4px;border:0}
+  .status-strip strong {font-size:1.1rem}
+  .results-list {grid-template-columns:1fr}
+  .tool-row label {flex:1 1 95px;min-width:0}
+  .tool-row select {padding:0 4px;width:100%;font-size:.88rem}
+  #archiveBar {padding:12px}
+  #archiveBar span {width:100%}
+  .airframe {width:55%;max-width:195px}
+}
+@media(prefers-reduced-motion:reduce) {.flight-card,.radar-sweep,.plot {animation:none}}

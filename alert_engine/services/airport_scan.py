@@ -282,6 +282,15 @@ def _fill_missing_photos(
             setattr(flight, "photo_credit", photo.photographer)
 
 
+def _observation(flight: Flight) -> list[Any]:
+    movement = flight.movement
+    scheduled = flight.scheduled_arrival if movement == "arrival" else flight.scheduled_departure
+    epoch = int(scheduled.timestamp()) if scheduled else None
+    number = flight.flight_number or flight.callsign or ""
+    identity = flight.schedule_row_id or f"{number}|{epoch}|{'' if number else flight.registration}"
+    return [flight.aircraft_type, flight.registration, epoch, f"{movement}|{identity}"]
+
+
 def scan_airport_once(
     airport: str,
     *,
@@ -321,6 +330,7 @@ def scan_airport_once(
         "airport": code,
         "queried_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "scanned": len(flights),
+        "observations": [_observation(f) for f in flights],
         "count": len(qualifying),
         "cached": False,
         "cache_age_seconds": None,

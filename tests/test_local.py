@@ -28,6 +28,8 @@ def test_local_assets(client):
     assert 'apiBaseUrl: ""' in client.get("/config.js").text
     assert 'fetch(scanRequestUrl' in client.get("/app.js").text
     assert client.get("/styles.css").status_code == 200
+    assert "window.BostonSample" in client.get("/boston.js").text
+    assert "root.FlightStats" in client.get("/insights.js").text
     for url in ("/.env", "/run.py", "/api/scan.js", "/alert_engine/.env"):
         assert client.get(url).status_code == 404
 
@@ -102,6 +104,7 @@ def test_schedule_scoring_paging_cache_and_limits(client, monkeypatch):
     monkeypatch.setattr(backend, "RATE_LIMIT_PER_MINUTE", 1)
     result = client.get("/api/scan?airport=pvd").json()
     assert result["scanned"] == 2 and result["count"] == 1
+    assert [r[1] for r in result["observations"]] == ["N775JB", "N123"]
     assert result["flights"][0]["registration"] == "N775JB"
     assert "Vets in Blue" in result["flights"][0]["livery_name"]
     assert client.get("/api/scan?airport=PVD").json()["cached"]
